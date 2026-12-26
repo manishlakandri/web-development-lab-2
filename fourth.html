@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SEC081BCT021</title>
+</head>
+<body>
+    <h2>Registration Form</h2>
+
+    <form onsubmit="validateForm(event)" novalidate>
+
+        <label>Full Name:</label>
+        <input type="text" id="name"><br><br>
+
+        <label>Email:</label>
+        <input type="email" id="email"><br><br>
+
+        <label>Password:</label>
+        <input type="password" id="password"><br><br>
+
+        <label>Confirm Password:</label>
+        <input type="password" id="confirmPassword"><br><br>
+
+        <label>Age:</label>
+        <input type="number" id="age"><br><br>
+
+        <input type="checkbox" id="terms">
+        <label>I agree to terms and conditions</label><br><br>
+
+        <button type="submit">Submit</button>
+
+    </form>
+
+    <p id="error" style="color:red;"></p>
+
+    <h2>Registered Users</h2>
+
+    <table border="1" cellpadding="10">
+        <thead>
+            <tr>
+                <th>S.N.</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Age</th>
+            </tr>
+        </thead>
+
+        <tbody id="userTable"></tbody>
+    </table>
+
+    <br>
+
+    <button id="clearButton" onclick="clearUsers()" hidden>
+        Clear All Users
+    </button>
+
+    <script>
+        function validateForm(event) {
+            event.preventDefault();
+
+            let name = document.getElementById("name").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let password = document.getElementById("password").value;
+            let confirmPassword = document.getElementById("confirmPassword").value;
+            let age = document.getElementById("age").value;
+            let terms = document.getElementById("terms").checked;
+
+            let error = "";
+
+            document.getElementById("clearButton").hidden = true;
+
+            if(name == "" || email == "" || password == "" ||
+               confirmPassword == "" || age == "") {
+                error += "All fields are required.<br>";
+            }
+
+            if(name.length < 3) {
+                error += "Name must be at least 3 characters.<br>";
+            }
+
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if(email === "") {
+                error += "Email is required.<br>";
+            }
+            else if(!emailPattern.test(email)) {
+                error += "Enter a valid email.<br>";
+            }
+
+            if(password.length < 6) {
+                error += "Password must be at least 6 characters.<br>";
+            }
+
+            if(password != confirmPassword) {
+                error += "Passwords do not match.<br>";
+            }
+
+            if(age < 18) {
+                error += "Age must be 18 or above.<br>";
+            }
+
+            if(!terms) {
+                error += "You must agree to terms and conditions.<br>";
+            }
+
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+
+            for(let i = 0; i < users.length; i++) {
+                if(users[i].email.toLowerCase() == email.toLowerCase()) {
+                    error += "User already registered.<br>";
+                    document.getElementById("clearButton").hidden = false;
+                    break;
+                }
+            }
+
+            document.getElementById("error").innerHTML = error;
+
+            if(error == "") {
+                let user = {name, email, age};
+
+                users.push(user);
+
+                localStorage.setItem("users", JSON.stringify(users));
+
+                alert("Registration successful!");
+
+                event.target.reset();
+
+                displayUsers();
+            }
+        }
+
+        function displayUsers() {
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+
+            let table = document.getElementById("userTable");
+            table.innerHTML = "";
+
+            for(let i = 0; i < users.length; i++) {
+                let row = table.insertRow();
+
+                row.insertCell().innerText = i + 1;
+                row.insertCell().innerText = users[i].name;
+                row.insertCell().innerText = users[i].email;
+                row.insertCell().innerText = users[i].age;
+            }
+        }
+
+        function clearUsers() {
+            localStorage.removeItem("users");
+
+            displayUsers();
+
+            document.getElementById("error").innerHTML = "";
+            document.getElementById("clearButton").hidden = true;
+        }
+
+        displayUsers();
+    </script>
+</body>
+</html>
